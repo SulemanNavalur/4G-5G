@@ -1,0 +1,77 @@
+1. SMF/UPF association.
+
+   Pair 1smf with 4 UPF's or 2 smf pair to one upf.
+   each upf to smf---n4 association.
+
+    Association what things exchanged-
+     1. IP pool(ipv4/ipv6 chunks).
+     2. Assurance that other peer is up.
+
+
+
+
+2. Role of Sxdemux/sessmgr/sessmgr registration with vpp.
+
+    sxdemux-
+      handles n4 associations.
+      distribution of calls to different sessmgr;s.
+  
+    sessmgr-
+      actual application, handling of calls, policing/charging. It's brain of upf.
+
+    sessmgr tries to register with vpp proclets.
+    
+
+3. PFCP meaning of-
+   pdr/far/qer/urr/few customized IE's.
+   Establishment/modification/deletion/Report.
+   Spec-29.244.
+
+    pfcp is l7 protocols.
+    pfcp stack is like- "ip->udp->pfcp., connectionless protocol.
+
+    pdr-pkt detection rule, 
+         sdf(service detection flows).
+         src interface type
+         precedence.
+    far--forwarding action rule.
+           actions--forward/drop/buffer.
+    urr-- usage rating rule
+           charging aspect, online /offline , quota/threshhold limits.
+    qer- qos enforcement rule
+            max bit rate/guaranteed bit rate.
+    customized ie's--- like imsi/imei, for few customized features.
+
+    Call established, first message will be -n4 establishment request/response., further messages on the call--n4 modification req/response
+        sxreport-quota reporting.
+        sx deletion--
+   
+4. Packet traversal at high level. What is flow.
+     Packet entry to upf- l2(ether layer(, ip->tcp/udp/gtpu/(inner pkt-ip/tcp_udp/l7).
+     Flow---5 tuple- source ip, destination ip, source port, dest port, protocol.
+        Packet from radio->>vpp->>sessmgr(brain of the system)->>vpp->> internet.
+           sessmgr programs the operations to be done on the packet, operations like policing(bit rate enforcement/charging/misc operations).
+
+     slowpath- pkt comes from radio--->vpp-->sessmgr-->vppp(operations will get applied)--->>internet
+     fastpath- pkt comes from radio-->vpp(operations will get applied)-->>internet.
+     Operations---remoter outer header/add outer header/charging/bit enforcement operation/NAT/lawful intercept/tos marking etc.
+      Onload--reclassify of the traffic, by sesmgr.
+     
+   
+5. Slowpath.
+6. Fastpath.
+7. Offload/Onload.
+     >TCP, UDP, ICMP.
+      udp --offload from first pkt of the flow.
+      icmp- we never offload.
+      tcp- based on l7 payload pkt, sessmgr offload.
+
+8. Debuggability/Tracing/Core/.
+     Monitor protocol- monitor control messages e.g pfcp message, and data packets.
+     Monitor sub-- filters like callid/imsi.
+     debug level logs of difference facilities-sxdemux/sessmgr/uplane/   
+      cores/sessmgr/sxdemux, also based on line number.     
+      Basic cli's.(to show rulematch/pdr/far/qer/far/urr /association /v4/v6 chunks etc..)
+
+
+
